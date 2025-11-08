@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>مكتبة الأدوات — Glitch/Tools</title>
+<style>
+:root{
+  --bg1:#0b0f17; --bg2:#071122;
+  --neon1:#08f; --neon2:#8f3bff; --accent:#00f6ff;
+  --text:rgba(225,225,230,0.95); --muted:rgba(200,200,210,0.45);
+  --card:rgba(255,255,255,0.03);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:"Segoe UI",Tahoma,Roboto,Arial; background:linear-gradient(180deg,var(--bg1),var(--bg2)); color:var(--text); -webkit-font-smoothing:antialiased; overflow-y:auto;}
+.container{max-width:1200px;margin:28px auto;padding:16px;}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:56px;height:56px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04);box-shadow:0 6px 30px rgba(0,0,0,0.6)}
+.logo strong{color:var(--neon2);font-weight:900}
+.title{font-size:20px;font-weight:900;color:var(--neon2);text-shadow:0 0 8px var(--neon1)}
+.small{color:var(--muted);font-size:13px}
+
+/* header glitch title (center) */
+.header-center{ text-align:center; margin:18px 0 6px 0; }
+.h1{ font-size:36px; font-weight:900; position:relative; display:inline-block; padding:8px 14px; }
+.h1 .main{ color:var(--text); }
+.h1 .main::before, .h1 .main::after{ content: attr(data-text); position:absolute; left:0; top:0; width:100%; }
+.h1 .main::before{ clip-path: polygon(0 0,100% 0,100% 45%,0 45%); color:var(--neon2); mix-blend-mode:screen; animation: glitch 2.2s infinite; opacity:0.9;}
+.h1 .main::after{ clip-path: polygon(0 55%,100% 55%,100% 100%,0 100%); color:var(--accent); mix-blend-mode:screen; animation: glitch2 2.8s infinite; opacity:0.9;}
+@keyframes glitch{0%{transform:translate(0,0)}10%{transform:translate(-6px,-2px)}20%{transform:translate(4px,2px)}30%{transform:translate(-2px,1px)}40%{transform:translate(0,0)}100%{transform:translate(0,0)}}
+@keyframes glitch2{0%{transform:translate(0,0)}15%{transform:translate(6px,3px)}35%{transform:translate(-4px,-2px)}65%{transform:translate(2px,-1px)}100%{transform:translate(0,0)}}
+
+/* layout */
+.main-grid{display:grid;grid-template-columns:1fr 360px;gap:20px;margin-top:12px}
+@media (max-width:980px){ .main-grid{grid-template-columns:1fr} }
+
+/* tools area */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:var(--card);border-radius:14px;padding:14px;box-shadow:0 8px 40px rgba(2,6,23,0.6);transition:transform .22s, box-shadow .22s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-8px);box-shadow:0 20px 60px rgba(3,8,30,0.7)}
+.card img{width:100%;height:150px;object-fit:cover;border-radius:8px;margin-bottom:10px}
+.card h3{font-size:16px;margin-bottom:6px;color:var(--neon2);text-shadow:0 0 6px var(--neon1)}
+.card p{color:var(--muted);font-size:13px;margin-bottom:8px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+/* buttons */
+.btn{display:inline-block;padding:10px 12px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--text);cursor:pointer;font-weight:700}
+.btn.glow{border:1px solid rgba(8,255,255,0.12);box-shadow:0 6px 30px rgba(8,255,255,0.06),0 0 28px rgba(143,59,255,0.04);color:white}
+.btn:disabled{opacity:0.45;cursor:not-allowed}
+
+/* sidebar owner panel */
+.panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:14px;box-shadow:0 8px 40px rgba(1,4,16,0.6)}
+.owner-area{display:none;flex-direction:column;gap:8px}
+.owner-area.active{display:flex}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+input[type="text"], input[type="url"], textarea{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:rgba(0,0,0,0.18);color:var(--text);outline:none}
+input[type="file"]{color:var(--muted)}
+.small-muted{font-size:12px;color:var(--muted)}
+
+/* login modal */
+.modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(rgba(1,2,6,0.6),rgba(1,2,6,0.8));z-index:9999}
+.modal-box{width:380px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 20px 60px rgba(0,0,0,0.7)}
+.modal-box h4{margin-bottom:8px;color:var(--neon2);font-weight:800}
+.modal-row{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+
+/* custom cursor */
+.cursor{position:fixed;left:0;top:0;width:18px;height:18px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:99999;background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(255,255,255,0.1));box-shadow:0 0 18px rgba(0,246,255,0.12),0 0 36px rgba(143,59,255,0.06);mix-blend-mode:screen;transition:width .12s,height .12s,opacity .12s}
+.cursor.big{width:42px;height:42px;opacity:0.95}
+
+/* small footer */
+.footer-small{margin-top:14px;font-size:13px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo"><strong>G/T</strong></div>
+      <div>
+        <div class="title">مكتبة الأدوات</div>
+        <div class="small">Glitch/Tools style</div>
+      </div>
+    </div>
+    <div>
+      <button id="loginBtn" class="btn glow">Owner Login</button>
+      <button id="logoutBtn" class="btn" style="display:none">Logout</button>
+    </div>
+  </div>
+
+  <div class="header-center">
+    <div class="h1"><span class="main" data-text="Glitch/Tools">Glitch/Tools</span></div>
+    <div class="small-muted">واجهة 2026 — عرض الأدوات وإدارة Owner</div>
+  </div>
+
+  <div class="main-grid">
+    <main>
+      <section class="tools" id="toolsContainer"></section>
+      <div class="footer-small">ملاحظة: لتخزين دائم استخدم backend / DB — هذه نسخة محلية باستخدام localStorage</div>
+    </main>
+
+    <aside class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong>Owner Panel</strong>
+        <small class="small-muted" id="ownerBadge" style="display:none">متصل</small>
+      </div>
+
+      <div class="owner-area" id="ownerArea">
+        <div class="field">
+          <label>اسم الأداة</label>
+          <input type="text" id="inputName" placeholder="مثال: NetScanner">
+        </div>
+        <div class="field">
+          <label>الوصف</label>
+          <textarea id="inputDesc" rows="2" placeholder="وصف قصير للأداة"></textarea>
+        </div>
+        <div class="field" style="display:flex;gap:8px">
+          <input type="text" id="inputVersion" placeholder="الإصدار (مثال v1.0)">
+          <input type="url" id="inputDL" placeholder="رابط التحميل (https://...)">
+        </div>
+        <div class="field">
+          <label>صورة الأداة</label>
+          <input type="file" id="inputImage" accept="image/*">
+          <div class="small-muted">الصورة تُحمّل محليًا وتُخزن كـ blob URL.</div>
+          <img id="previewImg" src="" alt="" style="width:100%;border-radius:8px;margin-top:8px;display:none">
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:6px">
+          <button id="addBtn" class="btn glow">أضف الأداة</button>
+          <button id="clearAllBtn" class="btn" title="يمسح كل الأدوات المحلية">مسح محلي</button>
+        </div>
+      </div>
+
+      <div id="notOwnerNote" class="small-muted">سجّل دخولك كـ Owner لإضافة/حذف الأدوات.</div>
+    </aside>
+  </div>
+</div>
+
+<div id="loginModal" class="modal" style="display:none">
+  <div class="modal-box">
+    <h4>Owner Login — Glitch/Tools</h4>
+    <div class="modal-row">
+      <input id="loginUser" type="text" placeholder="Username">
+      <input id="loginPass" type="password" placeholder="Password">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button id="loginCancel" class="btn">إلغاء</button>
+      <button id="loginSubmit" class="btn glow">دخول</button>
+    </div>
+    <div style="height:8px"></div>
+    <div class="small-muted">Demo credentials: <strong>owner / 1234</strong></div>
+  </div>
+</div>
+
+<div class="cursor" id="cursor"></div>
+
+<script>
+const STORAGE_KEY = 'tools_v1';
+
+function genId(){ return 't_' + Math.random().toString(36).slice(2,9) }
+
+function loadFromStorage(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); }
+  catch(e){ console.error(e); return []; }
+}
+function saveToStorage(list){ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+
+let tools = loadFromStorage();
+if(tools.length===0){
+  tools = [
+    {id:genId(), name:"NetScanner", description:"أداة فحص الشبكات", version:"v1.2", image:"", downloadUrl:"#"},
+    {id:genId(), name:"GlitchPatch", description:"مولد ملفات تصحيح", version:"v0.9", image:"", downloadUrl:"#"}
+  ];
+  saveToStorage(tools);
+}
+
+let isOwner = false;
+
+const toolsContainer = document.getElementById('toolsContainer');
+const ownerArea = document.getElementById('ownerArea');
+const ownerBadge = document.getElementById('ownerBadge');
+const notOwnerNote = document.getElementById('notOwnerNote');
+const loginBtn = document.getElementById('loginBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+const loginModal = document.getElementById('loginModal');
+const loginSubmit = document.getElementById('loginSubmit');
+const loginCancel = document.getElementById('loginCancel');
+const loginUser = document.getElementById('loginUser');
+const loginPass = document.getElementById('loginPass');
+
+const inputName = document.getElementById('inputName');
+const inputDesc = document.getElementById('inputDesc');
+const inputVersion = document.getElementById('inputVersion');
+const inputDL = document.getElementById('inputDL');
+const inputImage = document.getElementById('inputImage');
+const previewImg = document.getElementById('previewImg');
+const addBtn = document.getElementById('addBtn');
+const clearAllBtn = document.getElementById('clearAllBtn');
+
+function renderTools(){
+  toolsContainer.innerHTML = '';
+  if(tools.length===0){ toolsContainer.innerHTML = '<div class="small-muted" style="padding:12px">لا توجد أدوات بعد.</div>'; return; }
+  tools.forEach(t=>{
+    const el = document.createElement('article');
+    el.className = 'card';
+    el.innerHTML = `
+      <img src="${t.image||placeholderDataUrl()}" alt="${escapeHtml(t.name)}">
+      <h3>${escapeHtml(t.name)}</h3>
+      <p>${escapeHtml(t.description)}</p>
+      <div class="meta">
+        <div class="small-muted">الإصدار: ${escapeHtml(t.version)}</div>
+        <div>
+          <button class="btn ${isOwner?'glow':''}" ${isOwner?`onclick="downloadTool('${t.id}')"`:'disabled'}>تحميل</button>
+        </div>
+      </div>
+      ${isOwner?`<div class="owner-controls" style="margin-top:10px">
+        <button class="btn" onclick="openEdit('${t.id}')">تعديل</button>
+        <button class="btn" onclick="deleteTool('${t.id}')">حذف</button>
+      </div>`:''}
+    `;
+    toolsContainer.appendChild(el);
+  });
+}
+
+function placeholderDataUrl(){
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='600' height='300'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='#071122'/><stop offset='1' stop-color='#08122a'/></linearGradient></defs><rect width='100%' height='100%' fill='url(#g)'/></svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+function escapeHtml(s){ return (s||'').toString().replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function setOwnerState(on){
+  isOwner = !!on;
+  ownerArea.classList.toggle('active',isOwner);
+  ownerBadge.style.display = isOwner?'inline-block':'none';
+  notOwnerNote.style.display = isOwner?'none':'block';
+  loginBtn.style.display = isOwner?'none':'inline-block';
+  logoutBtn.style.display = isOwner?'inline-block':'none';
+  renderTools();
+}
+
+loginBtn.addEventListener('click', ()=>{ loginModal.style.display='flex'; loginUser.value=''; loginPass.value=''; loginUser.focus(); });
+loginCancel.addEventListener('click', ()=>{ loginModal.style.display='none'; });
+loginSubmit.addEventListener('click', ()=>{
+  if(loginUser.value.trim()==='owner' && loginPass.value.trim()==='1234'){
+    loginModal.style.display='none'; setOwnerState(true); sessionStorage.setItem('owner_session','1');
+  } else alert('خطأ في اسم المستخدم أو كلمة المرور');
+});
+logoutBtn.addEventListener('click', ()=>{ sessionStorage.removeItem('owner_session'); setOwnerState(false); });
+if(sessionStorage.getItem('owner_session')) setOwnerState(true);
+
+let currentEditId = null;
+
+inputImage.addEventListener('change',(e)=>{
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=function(ev){ previewImg.src=ev.target.result; previewImg.style.display='block'; }
+  reader.readAsDataURL(file);
+});
+
+addBtn.addEventListener('click',()=>{
+  const name=inputName.value.trim(); if(!name){ alert('اكتب اسم الأداة'); return; }
+  const desc=inputDesc.value.trim();
+  const version=inputVersion.value.trim()||'v1.0';
+  const dl=inputDL.value.trim()||'#';
+  const imgSrc=previewImg.src||'';
+
+  if(currentEditId){
+    const idx=tools.findIndex(t=>t.id===currentEditId);
+    if(idx>-1){
+      tools[idx]={...tools[idx],name,description:desc,version,downloadUrl:dl,image:imgSrc||tools[idx].image};
+      saveToStorage(tools); resetForm(); renderTools(); currentEditId=null; addBtn.textContent='أضف الأداة'; return;
+    }
+  }
+
+  tools.unshift({id:genId(),name,description:desc,version,image:imgSrc,downloadUrl:dl});
+  saveToStorage(tools); resetForm(); renderTools();
+});
+
+window.openEdit=function(id){
+  const t=tools.find(x=>x.id===id); if(!t) return;
+  inputName.value=t.name; inputDesc.value=t.description; inputVersion.value=t.version; inputDL.value=t.downloadUrl;
+  if(t.image){ previewImg.src=t.image; previewImg.style.display='block'; } else previewImg.style.display='none';
+  currentEditId=id; addBtn.textContent='حفظ التعديل';
+};
+
+window.deleteTool=function(id){
+  if(!confirm('هل تريد حذف الأداة؟')) return;
+  tools=tools.filter(t=>t.id!==id); saveToStorage(tools); renderTools();
+};
+
+window.downloadTool=function(id){
+  const t=tools.find(x=>x.id===id); if(!t) return;
+  if(isOwner){ if(!t.downloadUrl||t.downloadUrl==='#'){ alert('هذا رابط تجريبي'); return; } window.open(t.downloadUrl,'_blank'); }
+  else alert('فقط Owner يمكنه تنزيل هذا الملف.');
+};
+
+function resetForm(){ inputName.value=''; inputDesc.value=''; inputVersion.value=''; inputDL.value=''; inputImage.value=''; previewImg.src=''; previewImg.style.display='none'; currentEditId=null; addBtn.textContent='أضف الأداة'; }
+
+clearAllBtn.addEventListener('click',()=>{
+  if(!confirm('سيتم مسح كل الأدوات المحفوظة محليًا. هل تريد المتابعة؟')) return;
+  tools=[]; saveToStorage(tools); renderTools();
+});
+
+/* Custom cursor */
+const cursor=document.getElementById('cursor');
+document.addEventListener('mousemove',e=>{ cursor.style.left=e.clientX+'px'; cursor.style.top=e.clientY+'px'; });
+document.addEventListener('mouseover',e=>{ cursor.classList.toggle('big',e.target.closest('.btn, .card')); });
+
+renderTools();
+</script>
+</body>
+</html>
